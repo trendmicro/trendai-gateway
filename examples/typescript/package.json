@@ -1,0 +1,21 @@
+{
+  "name": "trendai-gateway-examples",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
+    "@trendai/gateway": "^0",
+    "openai": "7.77.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "4.23.16",
+    "typescript": "~5.9.3"
+  }
+}

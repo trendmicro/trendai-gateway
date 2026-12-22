@@ -1,0 +1,86 @@
+name: Publish SDKs
+
+on:
+  push:
+    tags: ["sdk-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the tag is on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::${GITHUB_REF_NAME} is not on main"; exit 1; }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          [ "$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/python/pyproject.toml)" = "${GITHUB_REF_NAME#sdk-v}" ] || { echo "::error::pyproject.toml does not carry the version of ${GITHUB_REF_NAME}"; exit 1; }
+          cp LICENSE NOTICE sdk/python/
+          python -m pip install build==1.6.1
+          python -m build sdk/python
+      - name: Test the wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install sdk/python/dist/*.whl
+          cd "$RUNNER_TEMP"
+          venv/bin/python -c 'from trendai_gateway import TrendAIGateway, __version__; TrendAIGateway(base_url="http://127.0.0.1:1", api_key="k"); print(__version__)'
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: sdk/python/dist
+
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the tag is on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::${GITHUB_REF_NAME} is not on main"; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Build
+        working-directory: sdk/typescript
+        run: |
+          [ "$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME#sdk-v}" ] || { echo "::error::package.json does not carry the version of ${GITHUB_REF_NAME}"; exit 1; }
+          cp ../../LICENSE ../../NOTICE .
+          npm install --global npm@11.21.3
+          npm install --no-audit --no-fund --no-package-lock --no-save typescript@5.9.3 @types/node@22.20.5
+          npm run typecheck
+      - name: Test the package
+        working-directory: sdk/typescript
+        run: |
+          npm pack --silent --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y >/dev/null
+          npm pkg set type=module >/dev/null
+          npm install --no-audit --no-fund --silent "$RUNNER_TEMP"/trendai-gateway-*.tgz
+          node -e 'import("@trendai/gateway").then(({ TrendAIGateway, VERSION }) => { new TrendAIGateway({ baseUrl: "http://127.0.0.1:1", apiKey: "k" }); console.log(VERSION); })'
+      - name: Publish
+        working-directory: sdk/typescript
+        run: npm publish --provenance --access public

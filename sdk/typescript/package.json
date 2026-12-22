@@ -1,0 +1,37 @@
+{
+  "name": "@trendai/gateway",
+  "version": "0.2.68",
+  "description": "TypeScript SDK for the Trend AI Gateway API",
+  "license": "Apache-2.0",
+  "keywords": ["trendai", "ai gateway", "llm", "mcp", "sdk"],
+  "homepage": "https://github.com/trendmicro/trendai-gateway",
+  "bugs": "https://github.com/trendmicro/trendai-gateway/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trendmicro/trendai-gateway.git",
+    "directory": "sdk/typescript"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "NOTICE"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3"
+  }
+}

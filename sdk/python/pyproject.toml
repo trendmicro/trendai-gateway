@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trendai-gateway"
+version = "0.2.68"
+description = "Python SDK for the Trend AI Gateway API"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27", "pydantic>=2.5", "typing_extensions>=4.7"]
+keywords = ["trendai", "ai gateway", "llm", "mcp", "sdk"]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://github.com/trendmicro/trendai-gateway"
+Documentation = "https://gateway.trendaisecurity.com/docs/"
+Issues = "https://github.com/trendmicro/trendai-gateway/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+trendai_gateway = ["py.typed"]
